@@ -83,7 +83,7 @@ function sensorSk(s){s=String(s||"");if(!s)return"-";const p=s.split("/");if(p.l
 function mulaiData(){if(window._mulai)return;window._mulai=1;["anggota","tataTertib","musyawarah","keputusan","perdes","agendaSurat","aspirasi","pengawasan","kegiatan","inventaris","arsip","laporan","sampah"].forEach(k=>{
 onSnapshot(collection(db,k),s=>{data[k]=[];s.forEach(d=>data[k].push({...d.data(),id:d.id}));
 document.getElementById("status").textContent="Tersambung. Data BPD terbaca dari awan.";gambar();});});
-onSnapshot(doc(db,"pengaturanSurat","utama"),d=>{if(d.exists()&&d.data().nomorBerikutnya)nomorBerikutnya=d.data().nomorBerikutnya;if(aktif=="agendaSurat")gambar();};
+onSnapshot(doc(db,"pengaturanSurat","utama"),d=>{if(d.exists()&&d.data().nomorBerikutnya)nomorBerikutnya=d.data().nomorBerikutnya;if(aktif=="agendaSurat")gambar();});};
 function judul(){return MENU.find(m=>m[0]==aktif)}
 window.pindah=k=>{aktif=k;editId=null;fotoSementara=[];gambar()};
 function formulirFoto(){return `<label>Foto (maksimal 3, otomatis dikecilkan)</label>
