@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIM-BPD Desa Cicangkanghilir</title>
+<style>
+body{font-family:sans-serif;margin:0;background:#f4f1e6}
+header{background:#0b3d2e;color:#f2c94c;padding:16px;text-align:center}
+header h1{margin:6px 0 0;font-size:24px;letter-spacing:2px}
+header p{margin:4px 0 0;color:#fff}
+.sambutan{font-size:19px;font-weight:bold;color:#fff;line-height:1.35;margin-top:10px}
+.periode{color:#f2c94c;font-weight:bold}
+nav{background:#083026;padding:10px;text-align:center}
+nav button{background:#0b3d2e;color:#f2c94c;border:1px solid #c9a227;border-radius:20px;padding:8px 12px;margin:3px;font-size:14px}
+nav button.aktif{background:#c9a227;color:#0b3d2e;font-weight:bold}
+main{padding:16px;max-width:680px;margin:auto}
+.kartu{background:#fff;border:2px solid #c9a227;border-radius:12px;padding:14px;margin-bottom:12px}
+.kartu b{font-size:17px;color:#0b3d2e}
+button{background:#0b3d2e;color:#fff;border:0;border-radius:8px;padding:10px 14px;font-size:15px;margin:6px 4px 0 0}
+.hapus{background:#a33}.emas{background:#c9a227;color:#0b3d2e;font-weight:bold}
+input,textarea,select{width:100%;padding:10px;margin:6px 0;border:1px solid #999;border-radius:8px;font-size:16px;box-sizing:border-box}
+label{font-weight:bold;color:#0b3d2e;font-size:14px}
+h2{color:#0b3d2e}.kecil{color:#555;font-size:13px}
+.foto{width:110px;height:110px;object-fit:cover;border-radius:10px;margin:6px 6px 0 0;border:2px solid #c9a227}
+#penampil{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:9}
+#penampil img{max-width:96%;max-height:96%}
+.tab{display:flex;gap:8px}.tab button{flex:1;font-size:16px;padding:13px}
+.tab button.aktif{background:#c9a227;color:#0b3d2e;font-weight:bold}
+.struktur{text-align:center}.struktur .foto{width:130px;height:130px;border-radius:50%}
+.panah{text-align:center;font-size:24px;color:#0b3d2e;margin:-4px 0 8px}
+.tatib{background:#fff;border:2px solid #c9a227;border-radius:12px;padding:20px;line-height:1.65;text-align:justify}
+.tatib .bab{text-align:center;font-weight:bold;font-size:18px;color:#0b3d2e;margin:22px 0 4px;text-transform:uppercase}
+.tatib .judulBab{text-align:center;font-weight:bold;text-transform:uppercase;margin-bottom:10px}
+.tatib .pasal{font-weight:bold;color:#0b3d2e;margin:16px 0 4px;text-align:center}
+.tatib .ayat{margin:4px 0 4px 18px;text-indent:-18px}
+.tatib .huruf{margin:2px 0 2px 42px;text-indent:-20px}
+.tatib .kepala{text-align:center;font-weight:bold}
+.mata{background:#eee;color:#0b3d2e;padding:2px 8px;font-size:13px;margin:0}
+</style>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="garuda.jpg"></head>
+<body>
+<header><img src="garuda.jpg" style="width:130px;height:130px;border-radius:50%">
+<div class="sambutan">Selamat datang di SIM BPD Desa Cicangkanghilir</div>
+<div class="periode">Periode 2026-2034</div>
+<h1>SIM-BPD</h1><p>Desa Cicangkanghilir</p></header>
+<div id="kunci" style="position:fixed;inset:0;background:#0b3d2e;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px"><div style="background:#fff;border:2px solid #c9a227;border-radius:14px;padding:22px;max-width:360px;width:100%;text-align:center"><img src="garuda.jpg" style="width:100px;height:100px;border-radius:50%"><h2>SIM-BPD</h2><p class="kecil">Desa Cicangkanghilir</p><label>Email</label><input id="emailMasuk" type="email" placeholder="Email BPD"><label>Kata Sandi</label><input id="sandiMasuk" type="password"><button class="emas" style="width:100%" onclick="masuk()">Masuk</button><p id="pesanMasuk" class="kecil"></p><button class="mata" onclick="lupaSandi()">Lupa kata sandi</button></div><nav id="menu"></nav><button class="mata" onclick="keluar()">Keluar</button>
+<main><p id="status">Menyambung ke data BPD...</p><div id="isi"></div>
+<div id="penampil" onclick="this.style.display='none'"><img id="fotoBesar"></div></main>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import{getFirestore,collection,onSnapshot,addDoc,doc,updateDoc,deleteDoc,setDoc}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged,sendPasswordResetEmail}from"https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const app=initializeApp({
+apiKey:"AIzaSyDqG6VAk0o6YhRZaJZXUzQl6z9fXqvjd2A",
+authDomain:"sim-bpd-cicangkanghilir.firebaseapp.com",
+projectId:"sim-bpd-cicangkanghilir",
+storageBucket:"sim-bpd-cicangkanghilir.firebasestorage.app",
+messagingSenderId:"1092865166120",
+appId:"1:1092865166120:web:f3b51fd9856635ba789e1d"});const db=getFirestore(app);const auth=getAuth(app);onAuthStateChanged(auth,u=>{document.getElementById("kunci").style.display=u?"none":"flex";if(u){mulaiData();document.getElementById("status").textContent="Masuk sebagai "+u.email;}});window.masuk=async()=>{try{await signInWithEmailAndPassword(auth,document.getElementById("emailMasuk").value.trim(),document.getElementById("sandiMasuk").value);}catch(e){document.getElementById("pesanMasuk").textContent="Email atau kata sandi salah.";}};window.keluar=()=>signOut(auth);window.lupaSandi=async()=>{const e=document.getElementById("emailMasuk").value.trim();if(!e){alert("Isi email dulu.");return;}await sendPasswordResetEmail(auth,e);alert("Tautan dikirim ke email.");};
+const JABATAN=["Ketua","Wakil Ketua","Sekretaris","Ketua Bidang Pemerintahan dan Pelayanan Masyarakat","Ketua Bidang Pembangunan dan Pemberdayaan Masyarakat","Anggota"];
+const MENU=[
+["dashboard","Dashboard",[]],
+["anggota","1. Data Anggota BPD",["nama","jabatan","nik","noSk","dusun","noHp","status"]],
+["struktur","2. Struktur / Diagram BPD",[]],
+["tataTertib","3. Tata Tertib BPD",[]],
+["musyawarah","4. Musyawarah",["acara","tanggal","tempat","hasil"]],
+["keputusan","5. Keputusan BPD",["nomor","tanggal","judul","isi"]],
+["perdes","6. Peraturan Desa",["nomor","tahun","judul","status"]],
+["agendaSurat","7. Agenda Surat",["jenis","nomor","tanggal","dariTujuan","perihal"]],
+["aspirasi","8. Aspirasi Masyarakat",["nama","dusun","usulan","status"]],
+["pengawasan","9. Pengawasan APBDes",["kegiatan","anggaran","temuan","tindakLanjut"]],
+["kegiatan","10. Kegiatan dan Dokumentasi",["kegiatan","tanggal","tempat","keterangan"]],
+["inventaris","11. Inventaris",["barang","jumlah","keadaan","keterangan"]],
+["arsip","12. Arsip Dokumen",["namaDokumen","tahun","tempatSimpan","keterangan"]],
+["laporan","13. Laporan",["judul","bulan","isi"]],
+["sampah","Tempat Sampah",[]],
+["pengaturan","Pengaturan",[]]];
+const LABEL={nama:"Nama",jabatan:"Jabatan",nik:"NIK",noSk:"Nomor SK",dusun:"Dusun",noHp:"Nomor HP",status:"Status",acara:"Acara",tanggal:"Tanggal",tempat:"Tempat",hasil:"Hasil",nomor:"Nomor",judul:"Judul",isi:"Isi",tahun:"Tahun",jenis:"Jenis",dariTujuan:"Dari / Tujuan",perihal:"Perihal",usulan:"Usulan",kegiatan:"Kegiatan",anggaran:"Anggaran",temuan:"Temuan",tindakLanjut:"Tindak Lanjut",keterangan:"Keterangan",barang:"Barang",jumlah:"Jumlah",keadaan:"Keadaan",namaDokumen:"Nama Dokumen",tempatSimpan:"Tempat Simpan",bulan:"Bulan"};
+let aktif="dashboard",data={},editId=null,fotoSementara=[],tabSurat="Keluar",cariSurat="",nomorBerikutnya=5,lihatUtuh={};
+const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const urutJabatan=j=>{const i=JABATAN.findIndex(x=>x.toLowerCase()==String(j||"").trim().toLowerCase());return i<0?99:i};
+const anggotaUrut=()=>[...(data.anggota||[])].sort((a,b)=>urutJabatan(a.jabatan)-urutJabatan(b.jabatan)||String(a.nama).localeCompare(String(b.nama)));
+function sensorNik(n){n=String(n||"").replace(/\D/g,"");if(n.length<8)return n?"********":"-";return n.slice(0,4)+"********"+n.slice(-4)}
+function sensorSk(s){s=String(s||"");if(!s)return"-";const p=s.split("/");if(p.length>1)return p[0]+"/********/"+p[p.length-1];return s.slice(0,3)+"********"}
+function mulaiData(){if(window._mulai)return;window._mulai=1;["anggota","tataTertib","musyawarah","keputusan","perdes","agendaSurat","aspirasi","pengawasan","kegiatan","inventaris","arsip","laporan","sampah"].forEach(k=>{
+onSnapshot(collection(db,k),s=>{data[k]=[];s.forEach(d=>data[k].push({...d.data(),id:d.id}));
+document.getElementById("status").textContent="Tersambung. Data BPD terbaca dari awan.";gambar();});});
+onSnapshot(doc(db,"pengaturanSurat","utama"),d=>{if(d.exists()&&d.data().nomorBerikutnya)nomorBerikutnya=d.data().nomorBerikutnya;if(aktif=="agendaSurat")gambar();});}}
+function judul(){return MENU.find(m=>m[0]==aktif)}
+window.pindah=k=>{aktif=k;editId=null;fotoSementara=[];gambar()};
+function formulirFoto(){return `<label>Foto (maksimal 3, otomatis dikecilkan)</label>
+<input type="file" accept="image/*" multiple onchange="pilihFoto(this)"><div id="pratinjau"></div>
+<label>Tautan video (bila ada)</label><input id="f_tautanVideo" placeholder="https://...">`}
+function tombolSimpan(){return `<button class="emas" onclick="simpan()">${editId?"Simpan Perubahan":"Tambah"}</button>`+(editId?`<button onclick="batalEdit()">Batal</button>`:"")}
+function kartuUmum(v,isiKartu){return `<div class="kartu">${isiKartu}`+
+((v.foto||[]).length?"<br>"+v.foto.map((f,i)=>`<img class="foto" src="${f}" onclick="lihatFoto('${v.id}',${i})">`).join(""):"")+
+(v.tautanVideo?`<br><a href="${esc(v.tautanVideo)}" target="_blank" rel="noopener"><button type="button">▶ Tonton Video</button></a>`:"")+
+`<br><button onclick="mulaiEdit('${v.id}')">Edit</button><button class="hapus" onclick="hapusData('${v.id}')">Hapus</button></div>`}
+function gambar(){
+document.getElementById("menu").innerHTML=MENU.map(m=>`<button class="${m[0]==aktif?"aktif":""}" onclick="pindah('${m[0]}')">${m[1]}</button>`).join("");
+const isi=document.getElementById("isi"),m=judul();
+if(aktif=="dashboard"){
+const hitung=k=>k=="struktur"?(data.anggota||[]).length:k=="tataTertib"?((data.tataTertib||[]).some(x=>x.teks)?1:0):(data[k]||[]).length;
+isi.innerHTML="<h2>Dashboard</h2>"+MENU.filter(x=>x[2].length||x[0]=="struktur"||x[0]=="tataTertib").map(x=>`<div class="kartu"><b>${x[1]}</b><br>${hitung(x[0])} data</div>`).join("");return;}
+if(aktif=="pengaturan"){isi.innerHTML=`<h2>Pengaturan</h2><div class="kartu"><b>SIM-BPD Desa Cicangkanghilir</b><br>Data tersimpan di Firebase proyek sim-bpd-cicangkanghilir.<br><span class="kecil">Jangan isi NIK asli sebelum kunci akun anggota terpasang.</span></div>`;return;}
+if(aktif=="sampah"){isi.innerHTML="<h2>Tempat Sampah</h2>"+((data.sampah||[]).map(v=>`<div class="kartu"><b>${esc(v.namaData||"Data")}</b><br><span class="kecil">Dari menu ${esc(v.dariMenu||"-")}, dihapus ${esc(v.dihapusPada||"-")}</span><br><button onclick="kembalikan('${v.id}')">Kembalikan</button><button class="hapus" onclick="hapusPermanen('${v.id}')">Hapus Permanen</button></div>`).join("")||"<p>Tempat Sampah kosong.</p>");return;}
+if(aktif=="struktur"){
+const list=anggotaUrut();
+isi.innerHTML="<h2>2. Struktur / Diagram BPD</h2><p class='kecil'>Otomatis dari Data Anggota, urut Ketua sampai Anggota. Mengubahnya cukup edit di menu Data Anggota.</p>"+
+(list.map((v,i)=>(i?'<div class="panah">▼</div>':"")+`<div class="kartu struktur">${(v.foto||[])[0]?`<img class="foto" src="${v.foto[0]}" onclick="lihatFotoAnggota('${v.id}')">`:""}<br><b>${esc(v.nama||"-")}</b><br>${esc(v.jabatan||"-")}${v.dusun?"<br><span class='kecil'>"+esc(v.dusun)+"</span>":""}</div>`).join("")||"<p>Belum ada anggota. Isi di menu 1. Data Anggota BPD.</p>");return;}
+if(aktif=="tataTertib"){
+const dok=(data.tataTertib||[]).find(x=>x.id=="utama")||(data.tataTertib||[]).find(x=>x.teks);
+isi.innerHTML=`<h2>3. Tata Tertib BPD</h2>`+(dok&&dok.teks?`<div class="tatib">${susunTatib(dok.teks)}</div>`:"<p>Belum ada tata tertib. Tempel teksnya di kotak bawah.</p>")+
+`<div class="kartu"><b>Tempel / Edit Tata Tertib</b><br><span class="kecil">Tempel seluruh teks sekali saja. Baris BAB, Pasal, ayat (1) (2), dan huruf a. b. c. tersusun rapi sendiri.</span>
+<textarea id="teksTatib" rows="18" placeholder="Tempel teks tata tertib di sini...">${esc(dok?dok.teks||"":"")}</textarea>
+<button class="emas" onclick="simpanTatib()">Simpan Tata Tertib</button></div>`;return;}
+if(aktif=="anggota"){
+const list=anggotaUrut();
+let h="<h2>1. Data Anggota BPD</h2><p class='kecil'>Tersusun urut jabatan. Otomatis tampil di Struktur / Diagram.</p>";
+h+=list.map(v=>{const u=lihatUtuh[v.id];
+return kartuUmum(v,`<b>${esc(v.nama||"-")}</b><br>Jabatan: ${esc(v.jabatan||"-")}<br>NIK: ${esc(u?v.nik||"-":sensorNik(v.nik))} <button class="mata" onclick="toggleLihat('${v.id}')">${u?"Sembunyikan":"👁 Lihat"}</button><br>Nomor SK: ${esc(u?v.noSk||"-":sensorSk(v.noSk))}<br>Dusun: ${esc(v.dusun||"-")}<br>Nomor HP: ${esc(v.noHp||"-")}<br>Status: ${esc(v.status||"-")}`)}).join("")||"<p>Belum ada data anggota.</p>";
+h+=`<div class="kartu"><b>${editId?"Edit Anggota":"Tambah Anggota"}</b>
+<label>Nama</label><input id="f_nama" placeholder="Nama lengkap">
+<label>Jabatan</label><select id="f_jabatan">${JABATAN.map(j=>`<option>${j}</option>`).join("")}</select>
+<label>NIK</label><input id="f_nik" inputmode="numeric" maxlength="16" placeholder="16 angka NIK">
+<label>Nomor SK</label><input id="f_noSk" placeholder="Contoh: 141.1/05/2026">
+<label>Dusun</label><input id="f_dusun" placeholder="Dusun">
+<label>Nomor HP</label><input id="f_noHp" placeholder="08...">
+<label>Status</label><input id="f_status" placeholder="Aktif">`+formulirFoto()+tombolSimpan()+"</div>";
+isi.innerHTML=h;gambarPratinjau();isiFormulir(list);return;}
+if(aktif=="agendaSurat"){gambarSurat(isi);return;}
+const daftar=data[aktif]||[];
+let h=`<h2>${m[1]}</h2>`;
+h+=daftar.map(v=>kartuUmum(v,`<b>${esc(v[m[2][0]]||"-")}</b><br>`+m[2].slice(1).map(f=>`${LABEL[f]||f}: ${esc(v[f]||"-")}`).join("<br>"))).join("")||"<p>Belum ada data. Isi formulir di bawah untuk menambah.</p>";
+h+=`<div class="kartu"><b>${editId?"Edit Data":"Tambah Data"}</b>`+m[2].map(f=>`<label>${LABEL[f]||f}</label><input id="f_${f}" placeholder="${LABEL[f]||f}">`).join("")+formulirFoto()+tombolSimpan()+"</div>";
+isi.innerHTML=h;gambarPratinjau();isiFormulir(daftar);}
+function isiFormulir(daftar){if(!editId)return;const v=daftar.find(x=>x.id==editId);if(!v)return;
+judul()[2].forEach(f=>{const el=document.getElementById("f_"+f);if(el)el.value=v[f]||""});
+const t=document.getElementById("f_tautanVideo");if(t)t.value=v.tautanVideo||"";}
+window.toggleLihat=id=>{lihatUtuh[id]=!lihatUtuh[id];gambar()};
+window.lihatFotoAnggota=id=>{const v=(data.anggota||[]).find(x=>x.id==id);if(v&&v.foto&&v.foto[0]){document.getElementById("fotoBesar").src=v.foto[0];document.getElementById("penampil").style.display="flex"}};
+function susunTatib(teks){let babBaru=false;
+return String(teks).split(/\n/).map(b=>b.trim()).filter(Boolean).map(b=>{
+if(/^BAB\s+[IVXLCDM0-9]+/i.test(b)){babBaru=true;return `<div class="bab">${esc(b)}</div>`}
+if(/^Pasal\s+\d+/i.test(b)){babBaru=false;return `<div class="pasal">${esc(b)}</div>`}
+if(babBaru){babBaru=false;return `<div class="judulBab">${esc(b)}</div>`}
+if(/^\(\d+\)/.test(b))return `<div class="ayat">${esc(b)}</div>`;
+if(/^[a-z][.)]\s/i.test(b))return `<div class="huruf">${esc(b)}</div>`;
+if(b===b.toUpperCase()&&b.length>3&&/[A-Z]/.test(b))return `<div class="kepala">${esc(b)}</div>`;
+return `<div>${esc(b)}</div>`}).join("")}
+window.simpanTatib=async()=>{const teks=document.getElementById("teksTatib").value.trim();
+if(!teks){alert("Kotak tata tertib masih kosong.");return}
+await setDoc(doc(db,"tataTertib","utama"),{teks,diubahPada:new Date().toLocaleString("id-ID")});
+alert("Tata tertib tersimpan dan tersusun rapi.");window.scrollTo(0,0)};
+const jenisSurat=v=>String(v.jenis||"").toLowerCase().includes("keluar")?"Keluar":"Masuk";
+function nomorOtomatis(tanggal){const th=(String(tanggal||"").match(/\d{4}/)||[new Date().getFullYear()])[0];
+return "100.140/"+String(nomorBerikutnya).padStart(3,"0")+"/BPD-CCH/"+th}
+function gambarSurat(isi){
+const semua=data.agendaSurat||[];
+const masuk=semua.filter(v=>jenisSurat(v)=="Masuk"),keluar=semua.filter(v=>jenisSurat(v)=="Keluar");
+let daftar=(tabSurat=="Masuk"?masuk:keluar).filter(v=>!cariSurat||JSON.stringify(v).toLowerCase().includes(cariSurat.toLowerCase()));
+let h=`<h2>7. Agenda Surat</h2>
+<div class="tab"><button class="${tabSurat=="Masuk"?"aktif":""}" onclick="gantiTabSurat('Masuk')">Surat Masuk (${masuk.length})</button>
+<button class="${tabSurat=="Keluar"?"aktif":""}" onclick="gantiTabSurat('Keluar')">Surat Keluar (${keluar.length})</button></div>`;
+if(tabSurat=="Keluar")h+=`<div class="kartu"><b>Nomor urut berikutnya: ${String(nomorBerikutnya).padStart(3,"0")}</b><br>
+<span class="kecil">Kalau hitungannya meleset, revisi di sini. Surat berikutnya otomatis jalan dari angka hasil revisi. Surat lama tidak berubah.</span>
+<input id="revisiNomor" type="number" min="1" value="${nomorBerikutnya}">
+<button class="emas" onclick="revisiNomorSurat()">Ubah Nomor Berikutnya</button></div>`;
+h+=`<input placeholder="Cari nomor / perihal / pengirim / tujuan..." value="${esc(cariSurat)}" oninput="cariSurat=this.value;gambar();const e=document.querySelector('input[placeholder^=Cari]');e.focus();e.setSelectionRange(e.value.length,e.value.length)">`;
+h+=daftar.map(v=>kartuUmum(v,`<b>${esc(v.nomor||"-")}</b><br>Jenis: Surat ${jenisSurat(v)}<br>Tanggal: ${esc(v.tanggal||"-")}<br>${jenisSurat(v)=="Masuk"?"Dari":"Tujuan"}: ${esc(v.dariTujuan||"-")}<br>Perihal: ${esc(v.perihal||"-")}`)).join("")||`<p>Belum ada surat ${tabSurat.toLowerCase()}.</p>`;
+const tgl=new Date().toISOString().slice(0,10);
+h+=`<div class="kartu"><b>${editId?"Edit Surat":"Tambah Surat"}</b>
+<label>Jenis</label><select id="f_jenis" onchange="jenisBerubah()"><option ${tabSurat=="Masuk"?"selected":""}>Masuk</option><option ${tabSurat=="Keluar"?"selected":""}>Keluar</option></select>
+<label>Nomor Surat</label><input id="f_nomor" value="${tabSurat=="Keluar"&&!editId?nomorOtomatis(tgl):""}" placeholder="Nomor surat">
+<label>Tanggal</label><input id="f_tanggal" type="date" value="${tgl}" onchange="jenisBerubah()">
+<label id="labelDariTujuan">${tabSurat=="Masuk"?"Dari (pengirim)":"Tujuan"}</label><input id="f_dariTujuan" placeholder="${tabSurat=="Masuk"?"Pengirim surat":"Tujuan surat"}">
+<label>Perihal</label><input id="f_perihal" placeholder="Perihal surat">`+formulirFoto()+tombolSimpan()+"</div>";
+isi.innerHTML=h;gambarPratinjau();if(editId)isiFormulir(semua);}
+window.gantiTabSurat=t=>{tabSurat=t;editId=null;fotoSementara=[];gambar()};
+window.jenisBerubah=()=>{const j=document.getElementById("f_jenis").value;
+document.getElementById("labelDariTujuan").textContent=j=="Masuk"?"Dari (pengirim)":"Tujuan";
+document.getElementById("f_dariTujuan").placeholder=j=="Masuk"?"Pengirim surat":"Tujuan surat";
+if(j=="Keluar"&&!editId)document.getElementById("f_nomor").value=nomorOtomatis(document.getElementById("f_tanggal").value)};
+window.revisiNomorSurat=async()=>{const n=parseInt(document.getElementById("revisiNomor").value);
+if(!n||n<1){alert("Isi nomor urut yang benar.");return}
+nomorBerikutnya=n;await setDoc(doc(db,"pengaturanSurat","utama"),{nomorBerikutnya:n});
+alert("Nomor berikutnya direvisi jadi "+String(n).padStart(3,"0")+". Surat keluar berikutnya otomatis memakai nomor itu.");gambar()};
+window.lihatFoto=(id,i)=>{const v=(data[aktif]||[]).find(x=>x.id==id);
+document.getElementById("fotoBesar").src=v.foto[i];document.getElementById("penampil").style.display="flex";};
+function gambarPratinjau(){const el=document.getElementById("pratinjau");if(!el)return;
+el.innerHTML=fotoSementara.map((f,i)=>`<span style="display:inline-block;text-align:center"><img class="foto" src="${f}"><br><button type="button" class="hapus" onclick="hapusFoto(${i})">Hapus Foto</button></span>`).join("");}
+window.hapusFoto=i=>{fotoSementara.splice(i,1);gambarPratinjau();};
+window.pilihFoto=async inp=>{for(const berkas of inp.files){
+if(fotoSementara.length>=3){alert("Maksimal 3 foto untuk satu data.");break;}
+fotoSementara.push(await kecilkanFoto(berkas));}
+inp.value="";gambarPratinjau();};
+function kecilkanFoto(berkas){return new Promise((selesai,gagal)=>{
+const img=new Image();img.onload=()=>{const maks=900;
+const skala=Math.min(1,maks/Math.max(img.width,img.height));
+const kanvas=document.createElement("canvas");
+kanvas.width=Math.round(img.width*skala);kanvas.height=Math.round(img.height*skala);
+kanvas.getContext("2d").drawImage(img,0,0,kanvas.width,kanvas.height);
+URL.revokeObjectURL(img.src);selesai(kanvas.toDataURL("image/jpeg",0.65));};
+img.onerror=gagal;img.src=URL.createObjectURL(berkas);});}
+window.simpan=async()=>{const m=judul(),v={};
+m[2].forEach(f=>v[f]=document.getElementById("f_"+f).value.trim());
+if(!v[m[2][0]]){alert("Kolom pertama belum diisi.");return;}
+if(aktif=="agendaSurat"&&!v.nomor){alert("Nomor surat belum diisi.");return;}
+v.tautanVideo=document.getElementById("f_tautanVideo").value.trim();
+if(v.tautanVideo&&!/^https?:\/\//i.test(v.tautanVideo)){alert("Tautan video harus diawali https://");return;}
+v.foto=fotoSementara;v.diubahPada=new Date().toLocaleString("id-ID");
+try{const baru=!editId;
+if(editId){await updateDoc(doc(db,aktif,editId),v);editId=null;}
+else await addDoc(collection(db,aktif),v);
+if(baru&&aktif=="agendaSurat"&&v.jenis=="Keluar"){
+const cocok=v.nomor.match(/^100\.140\/(\d+)\//);
+if(cocok){nomorBerikutnya=Math.max(nomorBerikutnya,parseInt(cocok[1])+1);
+await setDoc(doc(db,"pengaturanSurat","utama"),{nomorBerikutnya});}}
+fotoSementara=[];alert("Data tersimpan.");}
+catch(e){alert("Gagal menyimpan. Foto mungkin terlalu besar, kurangi jumlah foto lalu coba lagi.");}};
+window.mulaiEdit=id=>{editId=id;const v=(data[aktif]||[]).find(x=>x.id==id);
+if(aktif=="agendaSurat"&&v)tabSurat=jenisSurat(v);
+fotoSementara=[...((v&&v.foto)||[])];gambar();window.scrollTo(0,document.body.scrollHeight);};
+window.batalEdit=()=>{editId=null;fotoSementara=[];gambar()};
+window.hapusData=async id=>{const m=judul(),v=(data[aktif]||[]).find(x=>x.id==id);
+if(!confirm("Hapus data "+(v[m[2][0]]||"ini")+"? Data masuk Tempat Sampah."))return;
+await addDoc(collection(db,"sampah"),{...v,dariMenu:aktif,namaData:v[m[2][0]]||"Data",dihapusPada:new Date().toLocaleString("id-ID")});
+await deleteDoc(doc(db,aktif,id));};
+window.kembalikan=async id=>{const v=(data.sampah||[]).find(x=>x.id==id);
+const{dariMenu,namaData,dihapusPada,id:buang,...isi}=v;
+await addDoc(collection(db,dariMenu),isi);await deleteDoc(doc(db,"sampah",id));};
+window.hapusPermanen=async id=>{if(!confirm("Hapus permanen? Data tidak bisa dikembalikan."))return;
+await deleteDoc(doc(db,"sampah",id));};
+gambar();
+</script>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js');}</script></body></html>
