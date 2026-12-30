@@ -69,7 +69,7 @@ const MENU=[
 ["anggota","1. Data Anggota BPD",["nama","jabatan","nik","noSk","dusun","noHp","status"]],
 ["struktur","2. Struktur / Diagram BPD",[]],
 ["tataTertib","3. Tata Tertib BPD",[]],
-["musyawarah","4. Musyawarah",["acara","tanggal","tempat","hasil"]],
+["musyawarah","4. Musyawarah",["acara","tanggal","tempat","hasil","pimpinan","daftarHadir","notulen"]],
 ["keputusan","5. Keputusan BPD",["nomor","tanggal","judul","isi"]],
 ["perdes","6. Peraturan Desa",["nomor","tahun","judul","status"]],
 ["agendaSurat","7. Agenda Surat",["jenis","nomor","tanggal","dariTujuan","perihal"]],
@@ -79,16 +79,17 @@ const MENU=[
 ["inventaris","11. Inventaris",["barang","jumlah","keadaan","keterangan"]],
 ["arsip","12. Arsip Dokumen",["namaDokumen","tahun","tempatSimpan","keterangan"]],
 ["laporan","13. Laporan",["judul","bulan","isi"]],
+["bukuTamu","14. Buku Tamu",["tanggal","namaPengunjung","instansi","keperluan","petugas"]],
 ["sampah","Tempat Sampah",[]],
 ["pengaturan","Pengaturan",[]]];
-const LABEL={nama:"Nama",jabatan:"Jabatan",nik:"NIK",noSk:"Nomor SK",dusun:"Dusun",noHp:"Nomor HP",status:"Status",acara:"Acara",tanggal:"Tanggal",tempat:"Tempat",hasil:"Hasil",nomor:"Nomor",judul:"Judul",isi:"Isi",tahun:"Tahun",jenis:"Jenis",dariTujuan:"Dari / Tujuan",perihal:"Perihal",usulan:"Usulan",kegiatan:"Kegiatan",anggaran:"Anggaran",temuan:"Temuan",tindakLanjut:"Tindak Lanjut",keterangan:"Keterangan",barang:"Barang",jumlah:"Jumlah",keadaan:"Keadaan",namaDokumen:"Nama Dokumen",tempatSimpan:"Tempat Simpan",bulan:"Bulan"};
+const LABEL={nama:"Nama",jabatan:"Jabatan",nik:"NIK",noSk:"Nomor SK",dusun:"Dusun",noHp:"Nomor HP",status:"Status",acara:"Acara",tanggal:"Tanggal",tempat:"Tempat",hasil:"Hasil",nomor:"Nomor",judul:"Judul",isi:"Isi",tahun:"Tahun",jenis:"Jenis",dariTujuan:"Dari / Tujuan",perihal:"Perihal",usulan:"Usulan",kegiatan:"Kegiatan",anggaran:"Anggaran",temuan:"Temuan",tindakLanjut:"Tindak Lanjut",keterangan:"Keterangan",barang:"Barang",jumlah:"Jumlah",keadaan:"Keadaan",namaDokumen:"Nama Dokumen",tempatSimpan:"Tempat Simpan",bulan:"Bulan",namaPengunjung:"Nama Pengunjung",instansi:"Instansi / Alamat",keperluan:"Keperluan",petugas:"Petugas Penerima",pimpinan:"Pimpinan Rapat",daftarHadir:"Daftar Hadir",notulen:"Notulen / Berita Acara"};
 let aktif="dashboard",data={},editId=null,fotoSementara=[],tabSurat="Keluar",cariSurat="",nomorBerikutnya=5,lihatUtuh={};
 const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const urutJabatan=j=>{const i=JABATAN.findIndex(x=>x.toLowerCase()==String(j||"").trim().toLowerCase());return i<0?99:i};
 const anggotaUrut=()=>[...(data.anggota||[])].sort((a,b)=>urutJabatan(a.jabatan)-urutJabatan(b.jabatan)||String(a.nama).localeCompare(String(b.nama)));
 function sensorNik(n){n=String(n||"").replace(/\D/g,"");if(n.length<8)return n?"********":"-";return n.slice(0,4)+"********"+n.slice(-4)}
 function sensorSk(s){s=String(s||"");if(!s)return"-";const p=s.split("/");if(p.length>1)return p[0]+"/********/"+p[p.length-1];return s.slice(0,3)+"********"}
-function mulaiData(){if(window._mulai)return;window._mulai=1;["anggota","tataTertib","musyawarah","keputusan","perdes","agendaSurat","aspirasi","pengawasan","kegiatan","inventaris","arsip","laporan","sampah"].forEach(k=>{
+function mulaiData(){if(window._mulai)return;window._mulai=1;["anggota","tataTertib","musyawarah","keputusan","perdes","agendaSurat","aspirasi","pengawasan","kegiatan","inventaris","arsip","laporan","bukuTamu","sampah"].forEach(k=>{
 onSnapshot(collection(db,k),s=>{data[k]=[];s.forEach(d=>data[k].push({...d.data(),id:d.id}));
 document.getElementById("status").textContent="Tersambung. Data BPD terbaca dari awan.";gambar();});});
 onSnapshot(doc(db,"pengaturanSurat","utama"),d=>{if(d.exists()&&d.data().nomorBerikutnya)nomorBerikutnya=d.data().nomorBerikutnya;if(aktif=="agendaSurat")gambar();});};
