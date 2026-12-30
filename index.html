@@ -109,7 +109,7 @@ const isi=document.getElementById("isi"),m=judul();
 if(aktif=="dashboard"){
 const hitung=k=>k=="struktur"?(data.anggota||[]).length:k=="tataTertib"?((data.tataTertib||[]).some(x=>x.teks)?1:0):(data[k]||[]).length;
 isi.innerHTML="<h2>Dashboard</h2>"+MENU.filter(x=>x[2].length||x[0]=="struktur"||x[0]=="tataTertib").map(x=>`<div class="kartu"><b>${x[1]}</b><br>${hitung(x[0])} data</div>`).join("");return;}
-if(aktif=="pengaturan"){isi.innerHTML=`<h2>Pengaturan</h2><div class="kartu"><b>SIM-BPD Desa Cicangkanghilir</b><br>Data tersimpan di Firebase proyek sim-bpd-cicangkanghilir.<br><span class="kecil">Jangan isi NIK asli sebelum kunci akun anggota terpasang.</span></div>`;return;}
+if(aktif=="pengaturan"){isi.innerHTML=`<h2>Pengaturan</h2><div class="kartu"><b>SIM-BPD Desa Cicangkanghilir</b><br>Data tersimpan di Firebase proyek sim-bpd-cicangkanghilir.<br><span class="kecil">Data hanya dapat diakses anggota yang masuk dengan akun.</span></div>`;return;}
 if(aktif=="sampah"){isi.innerHTML="<h2>Tempat Sampah</h2>"+((data.sampah||[]).map(v=>`<div class="kartu"><b>${esc(v.namaData||"Data")}</b><br><span class="kecil">Dari menu ${esc(v.dariMenu||"-")}, dihapus ${esc(v.dihapusPada||"-")}</span><br><button onclick="kembalikan('${v.id}')">Kembalikan</button><button class="hapus" onclick="hapusPermanen('${v.id}')">Hapus Permanen</button></div>`).join("")||"<p>Tempat Sampah kosong.</p>");return;}
 if(aktif=="struktur"){
 const list=anggotaUrut();
